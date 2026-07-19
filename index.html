@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  
+  <!-- Preconnect to Google Fonts for modern typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/style.css" />
+  
+  <title>SPD - Cyber AI Scam Detection</title>
+  
+  <style>
+    /* Landing Page Specific Styles */
+    .hero-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-12);
+      padding: var(--space-12) 0;
+      align-items: center;
+    }
+    
+    @media (min-width: 1024px) {
+      .hero-section {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        min-height: 70vh;
+      }
+      .hero-content {
+        flex: 1;
+        padding-right: var(--space-8);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .hero-form {
+        flex: 1;
+        max-width: 500px;
+        width: 100%;
+      }
+    }
+    
+    .hero-subtitle {
+      color: var(--accent-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+      font-size: var(--text-sm);
+      margin-bottom: var(--space-4);
+    }
+    
+    .hero-title {
+      font-size: var(--text-4xl);
+      line-height: 1.1;
+      margin-bottom: var(--space-6);
+      background: linear-gradient(135deg, #ffffff 0%, #a1a1aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .hero-description {
+      color: var(--text-secondary);
+      font-size: var(--text-lg);
+      margin-bottom: var(--space-6);
+      line-height: 1.6;
+    }
+    
+    /* Custom Radio Buttons */
+    .algo-selection {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      margin-bottom: var(--space-8);
+    }
+    
+    .radio-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-md);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    
+    .radio-card:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    
+    .radio-card input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+    }
+    
+    .radio-indicator {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border-color);
+      border-radius: 50%;
+      margin-right: var(--space-3);
+      position: relative;
+      transition: all var(--transition-fast);
+    }
+    
+    .radio-card input[type="radio"]:checked ~ .radio-indicator {
+      border-color: var(--accent-primary);
+      background: rgba(0, 229, 255, 0.1);
+    }
+    
+    .radio-card input[type="radio"]:checked ~ .radio-indicator::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 10px;
+      height: 10px;
+      background: var(--accent-primary);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-primary-glow);
+    }
+    
+    .radio-card input[type="radio"]:focus-visible ~ .radio-indicator {
+      box-shadow: 0 0 0 2px var(--bg-base), 0 0 0 4px var(--accent-primary);
+    }
+    
+    .radio-label {
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    
+    /* Loading Spinner for Submit Button */
+    .loader-spinner {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(0, 0, 0, 0.3);
+      border-top-color: var(--bg-base);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    .btn.loading {
+      cursor: not-allowed;
+      opacity: 0.8;
+    }
+    
+    .btn.loading .loader-spinner {
+      display: inline-block;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Background Glow Effect */
+    .bg-glow {
+      position: absolute;
+      top: 20%;
+      right: 10%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(0, 229, 255, 0.08) 0%, transparent 60%);
+      border-radius: 50%;
+      z-index: -1;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- Header / Navbar -->
+  <header class="navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-primary)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        SPD Sentinel
+      </a>
+      
+      <!-- Critical ID for app.js -->
+      <div id="backend-status" class="badge">
+        <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:currentColor; margin-right:6px;"></span> 
+        Checking backend...
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Application Area -->
+  <main class="container">
+    <section class="hero-section">
+      
+      <!-- Left: Hero/Description -->
+      <div class="hero-content animate-fade-in">
+        <div class="hero-subtitle">AI-Powered Threat Intelligence</div>
+        <h1 class="hero-title">Detect Scams Before They Strike.</h1>
+        <p class="hero-description">
+          Leverage cutting-edge machine learning to instantly analyze incoming messages, emails, and texts for phishing attempts, financial scams, and malicious content.
+        </p>
+        <p class="hero-description" style="font-size: var(--text-base); color: var(--text-tertiary);">
+          Paste your suspicious text, select your desired detection algorithm, and let our cybersecurity engine verify its authenticity.
+        </p>
+      </div>
+
+      <!-- Right: Glassmorphism Form -->
+      <div class="hero-form animate-fade-in" style="animation-delay: 150ms;">
+        <div class="card">
+          <!-- Critical ID: spamForm -->
+          <form id="spamForm">
+
+            <div class="form-group">
+              <label for="rawdata" class="form-label">Suspicious Payload</label>
+              <!-- Critical ID/Name: rawdata -->
+              <textarea
+                id="rawdata"
+                name="rawdata"
+                class="form-control"
+                style="height: 160px; resize: vertical;"
+                placeholder="Paste message, URL, or email content here..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Detection Algorithm</label>
+              <div class="algo-selection">
+                
+                <label class="radio-card">
+                  <!-- Critical Name: algo -->
+                  <input type="radio" name="algo" value="Algo-1" checked />
+                  <span class="radio-indicator"></span>
+                  <span class="radio-label">Algo-1 (Fast)</span>
+                </label>
+                
+                <label class="radio-card">
+                  <input type="radio" name="algo" value="Algo-2" />
+                  <span class="radio-indicator"></span>
+                  <span class="radio-label">Algo-2 (Balanced)</span>
+                </label>
+                
+                <label class="radio-card">
+                  <input type="radio" name="algo" value="Algo-3" />
+                  <span class="radio-indicator"></span>
+                  <span class="radio-label">Algo-3 (Deep Scan)</span>
+                </label>
+
+              </div>
+            </div>
+
+            <!-- Critical ID: checkBtn -->
+            <button type="submit" class="btn btn-primary" id="checkBtn" style="width: 100%; padding: var(--space-4);">
+              <!-- Critical Class: btn-text -->
+              <span class="btn-text">Initialize Scan</span>
+              <span class="loader-spinner"></span>
+            </button>
+
+          </form>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>Copyright &copy; 2026 Developed by <b style="color: var(--accent-primary);">VISION CRAFTER</b> | AI Cybersecurity Division</p>
+    </div>
+  </footer>
+
+  <!-- Scripts (Backend Integration intact) -->
+  <script src="js/jQuery.js"></script>
+  <script src="js/bootstrap.min.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,102 @@
+╔══════════════════════════════════════════════════════════╗
+║          HOW TO RUN — SPAM DETECTION PROJECT             ║
+╚══════════════════════════════════════════════════════════╝
+
+STEP 1 — Install Python packages  (run once)
+─────────────────────────────────────────────
+Open Command Prompt or VS Code Terminal and run:
+
+    pip install flask flask-cors scikit-learn pandas joblib numpy
+
+
+STEP 2 — Start the Flask Backend
+──────────────────────────────────
+In VS Code open a terminal, then run:
+
+    cd backend
+    python app.py
+
+
+pip install flask flask-cors scikit-learn pandas joblib numpy
+cd backend
+python app.py
+open live server in index html
+
+
+
+You should see:
+    ═══════════════════════════════════════════════════════
+      SPD Flask Backend
+      http://localhost:5000/api/health
+      Open index.html with Live Server (port 5501)
+    ═══════════════════════════════════════════════════════
+
+⚠  Keep this terminal open while using the app!
+
+
+STEP 3 — Open the Frontend
+────────────────────────────
+Option A (Recommended):
+  • Install "Live Server" extension in VS Code (if not installed)
+  • Right-click  index.html  in the Explorer
+  • Click  "Open with Live Server"
+  • Browser opens at  http://127.0.0.1:5501
+
+Option B (Direct file):
+  • Just double-click  index.html  to open in browser
+  • Note: fetch() may be blocked in some browsers this way
+
+
+STEP 4 — Verify Everything Works
+──────────────────────────────────
+Open browser and visit:
+    http://localhost:5000/api/health
+
+Should show:
+    {"model_loaded": true, "status": "ok"}
+
+The navbar on the website should show:
+    ● Backend: Online  (in green)
+
+
+STEP 5 — Test the App
+───────────────────────
+Try pasting this spam text:
+    "Congratulations! You won a FREE iPhone. Click now to claim your prize!"
+
+Expected result page → SPAM  (in red)
+
+Try a normal text:
+    "Hey, are we still meeting tomorrow at 5pm?"
+
+Expected result page → HAM  (in green)
+
+
+PROJECT STRUCTURE
+──────────────────
+ONLINE SCAM DETECTION/
+  index.html            ← Main page
+  HOW_TO_RUN.txt        ← This file
+  output/
+    output.html         ← Result page
+  css/
+    style.css
+    fonts.css
+    radio.css
+    bootstrap.min.css
+  js/
+    app.js              ← All frontend logic
+    jQuery.js
+    bootstrap.min.js
+  image/                ← Background images
+  fonts/                ← Custom fonts
+  backend/
+    app.py              ← Flask server  ← RUN THIS FIRST
+    myModel5.pkl        ← Trained ML model
+    spam.tsv            ← Training data
+    requirements.txt    ← Python dependencies
+  .vscode/
+    settings.json       ← Live Server port config
+    launch.json         ← VS Code debug config
+
+══════════════════════════════════════════════════════════

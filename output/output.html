@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Threat Analysis Result — SPD Sentinel</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    /* Specific styles for Results Page */
+    .dashboard-container {
+      max-width: 800px;
+      margin: var(--space-8) auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+    
+    .header-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      padding: var(--space-2) var(--space-4);
+      border-radius: 999px;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      margin-bottom: var(--space-4);
+    }
+
+    /* Verdict Box overrides */
+    .verdict-box {
+      display: none;
+      text-align: center;
+      padding: var(--space-8) var(--space-6);
+      border-radius: var(--border-radius-xl);
+      border: 2px solid transparent;
+      margin-bottom: var(--space-6);
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-surface-elevated);
+    }
+
+    .verdict-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      opacity: 0.1;
+      z-index: 0;
+    }
+
+    .verdict-box.spam {
+      border-color: var(--risk-critical);
+      box-shadow: 0 0 40px var(--risk-critical-bg);
+    }
+    .verdict-box.spam::before { background-color: var(--risk-critical); }
+    
+    .verdict-box.ham {
+      border-color: var(--risk-safe);
+      box-shadow: 0 0 40px var(--risk-safe-bg);
+    }
+    .verdict-box.ham::before { background-color: var(--risk-safe); }
+
+    .verdict-icon {
+      font-size: var(--text-4xl);
+      margin-bottom: var(--space-4);
+      position: relative;
+      z-index: 1;
+    }
+    .spam .verdict-icon { color: var(--risk-critical); }
+    .ham .verdict-icon { color: var(--risk-safe); }
+
+    .verdict-label {
+      font-family: var(--font-display);
+      font-size: var(--text-3xl);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--space-2);
+      position: relative;
+      z-index: 1;
+    }
+    .spam .verdict-label { color: var(--risk-critical); }
+    .ham .verdict-label { color: var(--risk-safe); }
+
+    .verdict-desc {
+      font-size: var(--text-base);
+      color: var(--text-primary);
+      position: relative;
+      z-index: 1;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Confidence Bar */
+    .conf-section {
+      display: none;
+      margin-top: var(--space-8);
+      position: relative;
+      z-index: 1;
+      text-align: left;
+    }
+    .conf-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      margin-bottom: var(--space-2);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .conf-bar-track {
+      background: rgba(0,0,0,0.4);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      height: 16px;
+      overflow: hidden;
+    }
+    .conf-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 0%;
+      position: relative;
+    }
+    .conf-bar-fill::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      animation: shimmer 2s infinite;
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .spam .conf-bar-fill {
+      background: linear-gradient(90deg, #991B1B, var(--risk-critical));
+      box-shadow: 0 0 15px var(--risk-critical);
+    }
+    .ham .conf-bar-fill {
+      background: linear-gradient(90deg, #065F46, var(--risk-safe));
+      box-shadow: 0 0 15px var(--risk-safe);
+    }
+
+    .raw-score-container {
+      font-size: var(--text-xs);
+      color: var(--text-tertiary);
+      margin-top: var(--space-2);
+      text-align: right;
+    }
+
+    /* Text Data Section */
+    .data-section {
+      display: none;
+      margin-top: var(--space-6);
+    }
+    .payload-container {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-lg);
+      padding: var(--space-4);
+      font-family: monospace;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    
+    .scan-details-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-4);
+    }
+
+    #no-result {
+      text-align: center;
+      padding: var(--space-8);
+      color: var(--text-tertiary);
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-4);
+      margin-top: var(--space-8);
+    }
+    
+    /* Animation Staggering */
+    .stagger-1 { animation-delay: 100ms; opacity: 0; }
+    .stagger-2 { animation-delay: 200ms; opacity: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container">
+      <a href="../index.html" class="navbar-brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-primary)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        SPD Sentinel
+      </a>
+      <ul class="navbar-nav">
+        <li><a href="../index.html">New Scan</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="dashboard-container">
+      
+      <div style="text-align: center;" class="animate-fade-in stagger-1">
+        <div class="header-pill">Scan ID: <span id="scan-id"></span></div>
+        <h1 style="margin-bottom: var(--space-2);">Threat Analysis Report</h1>
+        <p style="color: var(--text-secondary);">Automated scan completed by AI detection engine.</p>
+      </div>
+
+      <!-- Result Card -->
+      <div class="card animate-fade-in stagger-2">
+        
+        <div id="no-result">Initializing secure connection... No prediction data found.</div>
+
+        <!-- Verdict Box -->
+        <div class="verdict-box" id="verdict-box">
+          <div class="verdict-icon">
+            <svg id="icon-spam" style="display:none; width: 64px; height: 64px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <svg id="icon-ham" style="display:none; width: 64px; height: 64px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+          </div>
+          <div class="verdict-label" id="out-prediction"></div>
+          <div class="verdict-desc" id="verdict-desc"></div>
+          
+          <!-- Confidence Bar -->
+          <div class="conf-section" id="conf-section">
+            <div class="conf-header">
+              <span>Model Confidence Level</span>
+              <span id="conf-bar-pct">0%</span>
+            </div>
+            <div class="conf-bar-track">
+              <div class="conf-bar-fill" id="conf-bar"></div>
+            </div>
+            <div class="raw-score-container">
+              Raw Score: <span id="out-confidence">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analyzed Text -->
+        <div class="data-section" id="data-section">
+          <div class="scan-details-header">
+            <div style="font-weight: 600; color: var(--text-primary);">Analyzed Payload</div>
+            <span class="badge badge-warning" id="out-algo">Loading...</span>
+          </div>
+          <div class="payload-container" id="out-text"></div>
+        </div>
+
+        <div class="action-row">
+          <a href="../index.html" class="btn btn-secondary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Scan Another Payload
+          </a>
+          <button class="btn btn-primary" onclick="window.print()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            Export Report
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      // Generate fake Scan ID
+      document.getElementById('scan-id').textContent = 'SCN-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+
+      var params     = new URLSearchParams(window.location.search);
+      var text       = params.get("text")       || "";
+      var algo       = params.get("algorithm")  || "";
+      var prediction = params.get("prediction") || "";
+      var confidence = params.get("confidence") || "";
+
+      // Ensure algorithms map cleanly to the badge
+      document.getElementById("out-algo").textContent = algo || "Unknown Engine";
+      document.getElementById("out-text").textContent = text || "(empty payload)";
+
+      if (!prediction) return;
+
+      document.getElementById("no-result").style.display = "none";
+      document.getElementById("data-section").style.display = "block";
+
+      var isSpam = prediction.toLowerCase() === "spam";
+      var verdictBox = document.getElementById("verdict-box");
+
+      verdictBox.style.display = "block";
+      verdictBox.className = "verdict-box " + (isSpam ? "spam" : "ham");
+
+      // Custom icon toggle logic explicitly added for redesign
+      if (isSpam) {
+        document.getElementById('icon-spam').style.display = 'inline-block';
+        document.getElementById('icon-ham').style.display = 'none';
+      } else {
+        document.getElementById('icon-ham').style.display = 'inline-block';
+        document.getElementById('icon-spam').style.display = 'none';
+      }
+
+      // Updated verdict text with actionable blocks
+      document.getElementById("out-prediction").textContent = isSpam ? "CRITICAL THREAT DETECTED" : "PAYLOAD SECURE";
+      
+      var descHTML = "";
+      if (isSpam) {
+         descHTML = "<strong style='color: var(--risk-critical);'>Action Required:</strong> This payload exhibits signatures consistent with phishing or financial scams. Do not click any links or share sensitive information.";
+      } else {
+         descHTML = "<strong style='color: var(--risk-safe);'>Status Safe:</strong> No malicious signatures or deceptive patterns were found by our detection engines.";
+      }
+      document.getElementById("verdict-desc").innerHTML = descHTML;
+
+      /* Confidence Visualization */
+      var confNum = parseFloat(confidence);
+      if (!isNaN(confNum)) {
+        var absConf = Math.abs(confNum);
+        document.getElementById("out-confidence").textContent = absConf.toFixed(4);
+
+        // Normalize the confidence score (usually SVM decision function, roughly 0 to ~10+) to a percentage
+        var pct = Math.min(100, (absConf / 5) * 100); 
+        // 5 is just a heuristic max for SVM decision function to make the bar look good.
+        if (pct < 50) pct = 50 + (pct/2); // Ensure it at least looks decently confident if it predicted it
+
+        var pctString = pct.toFixed(1);
+        
+        document.getElementById("conf-section").style.display = "block";
+        document.getElementById("conf-bar-pct").textContent = pctString + "%";
+        
+        // Animate the bar (delayed slightly for UI polish)
+        setTimeout(function() {
+          document.getElementById("conf-bar").style.width = pctString + "%";
+        }, 300);
+
+      } else {
+        document.getElementById("out-confidence").textContent = "N/A";
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+/* 
+  radio.css
+  Modern Cyber-Themed Radio Buttons
+*/
+
+.radiocontainer {
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding-left: 32px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  user-select: none;
+  transition: color 0.3s ease;
+}
+
+.radiocontainer:hover {
+  color: var(--text-main);
+}
+
+.radiocontainer input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.checkmark {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  height: 22px;
+  width: 22px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.radiocontainer:hover input ~ .checkmark {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.radiocontainer input:checked ~ .checkmark {
+  background-color: transparent;
+  border-color: var(--primary);
+  box-shadow: 0 0 10px rgba(79, 138, 255, 0.2);
+}
+
+.checkmark:after {
+  content: "";
+  position: absolute;
+  display: none;
+}
+
+.radiocontainer input:checked ~ .checkmark:after {
+  display: block;
+}
+
+.radiocontainer .checkmark:after {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 8px var(--primary-glow);
+}
+
+.radiocontainer input:checked ~ .checkmark {
+  color: var(--text-main);
+}
+
+.radiocontainer:has(input:checked) {
+  color: var(--text-main);
+}
